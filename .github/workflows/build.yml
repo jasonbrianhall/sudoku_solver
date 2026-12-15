@@ -72,6 +72,44 @@ jobs:
         path: |
           Sudoku-MSDOS.zip
 
+  build-msdos-sdl:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # SDL3 with its DOS port, its config headers and CWSDPMI come from WarpNES
+    - name: Check out WarpNES (SDL3 for DOS)
+      uses: actions/checkout@v4
+      with:
+        repository: jasonbrianhall/warpnes
+        path: warpnes
+
+    - name: Install DJGPP cross compiler
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libfl2 zip
+        curl -sSL -o djgpp.tar.bz2 https://github.com/andrewwutw/build-djgpp/releases/download/v3.4/djgpp-linux64-gcc1220.tar.bz2
+        sudo tar xjf djgpp.tar.bz2 -C /opt
+        echo "/opt/djgpp/bin" >> "$GITHUB_PATH"
+
+    - name: Build MS-DOS SDL version
+      working-directory: sdl/msdos
+      run: |
+        make -j"$(nproc)" DOCKER=0 WARPNES_MSDOS="$GITHUB_WORKSPACE/warpnes/msdos" dist
+        ls -la build/dist/SUDOKU
+
+    - name: Package
+      working-directory: sdl/msdos/build/dist
+      run: zip -r "$GITHUB_WORKSPACE/Sudoku-MSDOS-SDL.zip" SUDOKU
+
+    - name: Upload MS-DOS SDL Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: msdos-sdl-artifacts
+        path: Sudoku-MSDOS-SDL.zip
+        retention-days: 7
+
   build-windows-minimal:
     # Lightweight Windows build for the 'windows' branch only
     # Builds only the C++ version without Python/QT5 for faster builds
@@ -634,7 +672,7 @@ jobs:
         path: release-artifacts/
 
   create-release:
-    needs: [build-windows, build-msdos]
+    needs: [build-windows, build-msdos, build-msdos-sdl]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -653,6 +691,12 @@ jobs:
         name: msdos-artifacts
         path: release
 
+    - name: Download MSDOS SDL Artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: msdos-sdl-artifacts
+        path: release
+
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
@@ -663,6 +707,7 @@ jobs:
           release/SudokuSolver.exe
           release/SudokuGame.exe
           release/Sudoku-MSDOS.zip
+          release/Sudoku-MSDOS-SDL.zip
         tag_name: ${{ github.ref == 'refs/heads/master' && format('v{0}', github.run_number) || format('dev-v{0}', github.run_number) }}
         name: ${{ github.ref == 'refs/heads/master' && format('Release {0}', github.run_number) || format('Dev Build {0}', github.run_number) }}
         draft: false
@@ -678,6 +723,7 @@ jobs:
           - **SudokuSolver.exe** - Standalone C++ Sudoku Solver executable
           - **SudokuGame.exe** - Standalone C++ Sudoku Game executable
           - **Sudoku-MSDOS.zip** - MS-DOS version for retro systems (requires DOSBox)
+          - **Sudoku-MSDOS-SDL.zip** - MS-DOS SDL version of the Sudoku game (SUDOKU.EXE, mouse and VESA graphics; runs on FreeDOS and vmdos)
           
           ## Features
           - Sudoku Solver (C++)
