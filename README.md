@@ -7,7 +7,7 @@ There are four main C++ versions
 - CLI Solver version written in CONIO for MS-DOS
 - GUI Solver version designed for Microsoft Windows. 
 - GUI Sudoku Game version written in GTK3 and can compile for both MS Windows and Linux
-- GUI Sudoku Game version written in SDL3 (`sdl/`) for MS-DOS, FreeDOS (including [vmdos](https://github.com/jasonbrianhall/vmdos)) and Linux: SUDOKU.EXE with mouse and VESA graphics. Build it with `cd sdl/msdos && make dist` (DJGPP in Docker, or a local DJGPP; SDL3's DOS port comes from [WarpNES](https://github.com/jasonbrianhall/warpnes)); see [sdl/msdos/README.md](sdl/msdos/README.md)
+- GUI Sudoku Game version written in SDL3 (`sdl/`) for MS-DOS, FreeDOS (including [vmdos](https://github.com/jasonbrianhall/vmdos)) and Linux: SUDOKU.EXE with mouse and VESA graphics. Build it with `cd sdl/msdos && make dist` (DJGPP in Docker, or a local DJGPP; SDL3's DOS port is in `sdl/msdos/`); see [sdl/msdos/README.md](sdl/msdos/README.md)
 
 * Both C++ versions (Windows and CLI) can also generate puzzles to be solved.  They also have the ability to export puzzles to XML Spreadsheet 2003, which is Excel compatible.  The Mono version also has a copy board feature which would allow you to copy the board into Excel and Word.
 
